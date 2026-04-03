@@ -1,0 +1,11 @@
+version: "3.8"
+
+services:
+  autoscreener:
+    build: .
+    env_file:
+      - .env
+    volumes:
+      - ./logs:/app/logs
+    command: cron -f        
+    restart: unless-stopped

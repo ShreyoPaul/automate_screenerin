@@ -1,0 +1,4 @@
+*/3 * * * * cd .. && printenv > /etc/environment && /usr/local/bin/python /app/fetch_daily_price.py >> /app/logs/daily.log 
+0 11 1 * * cd .. && /usr/local/bin/python /app/fetch_all_stocks.py >> /app/logs/monthly.log 
+* * * * * echo "cron is working $(date)" >> /var/log/cron.log
+* * * * * env > /app/logs/env_dump.txt

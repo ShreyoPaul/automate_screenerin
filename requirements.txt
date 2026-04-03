@@ -1,0 +1,6 @@
+asyncio
+pandas
+dotenv
+playwright
+sqlalchemy
+psycopg2-binary
