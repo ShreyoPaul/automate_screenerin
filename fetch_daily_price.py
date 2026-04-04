@@ -48,8 +48,8 @@ async def fetch_all_stocks(rows) -> pd.DataFrame:
         # ── Visit each symbol ──────────────────────────────────────────────────
         records = []
 
-        MAX_RETRIES    = len(rows)
-        RETRY_WAIT_SEC = 60  # seconds
+        MAX_RETRIES    = 4
+        RETRY_WAIT_SEC = 60 * MAX_RETRIES# seconds
 
         for row in rows:
             symbol  = row["symbol"]
