@@ -7,7 +7,6 @@ import pandas as pd
 from dotenv import load_dotenv
 from playwright.async_api import async_playwright
 
-
 from utils.init_db import init_db
 from utils.logger import logger
 from sqlalchemy import text
@@ -35,7 +34,7 @@ async def fetch_all_stocks(rows) -> pd.DataFrame:
         login_button = page.get_by_text("Welcome back!")
         while await login_button.is_visible():
             if await login_button.is_visible():
-                time.sleep(2 * 60)
+                await asyncio.sleep(2 * 60)
                 await page.goto("https://www.screener.in/login/?next=/screen/new/")
                 await page.wait_for_selector('input[name="username"]')
                 await page.fill('input[name="username"]', screener_email)
@@ -76,7 +75,7 @@ async def fetch_all_stocks(rows) -> pd.DataFrame:
                     price   = await price_locator.inner_html()
                     price   = float(price.replace("₹", "").replace(",", "").strip())
                     success = True
-                    time.sleep(0.7)
+                    await asyncio.sleep(0.7)
                     break  # success — exit retry loop
 
                 except Exception as e:
@@ -84,7 +83,7 @@ async def fetch_all_stocks(rows) -> pd.DataFrame:
 
                     if attempt < MAX_RETRIES:
                         logger.info(f"Retrying {symbol} in {RETRY_WAIT_SEC/60} minutes...")
-                        time.sleep(RETRY_WAIT_SEC)
+                        await asyncio.sleep(RETRY_WAIT_SEC)
                     else:
                         logger.error(f"All {MAX_RETRIES} attempts failed for {symbol}. Skipping.")
 
@@ -160,7 +159,6 @@ def _insert_batch(engine: Engine, schema: str, batch_df: pd.DataFrame):
         logger.error(f"Batch insert error: {exc}⚠️")
         raise
 
-
 def store_in_database(df: pd.DataFrame):
     engine, schema = init_db()
     _ensure_table(engine, schema, df)
@@ -178,7 +176,6 @@ def store_in_database(df: pd.DataFrame):
             fut.result()           # re-raises exceptions from worker threads
 
     logger.info("All batches inserted successfully")
-
 
 def fetch_from_DB():
     engine, schema = init_db()
